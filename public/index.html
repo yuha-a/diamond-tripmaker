@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>diamond-trip</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f5f5f5;
+            color: #222;
+            font: 15px -apple-system, BlinkMacSystemFont, sans-serif
+        }
+
+        main {
+            max-width: 680px;
+            margin: auto;
+            background: white;
+            min-height: 100vh;
+            padding: 24px 20px 100px
+        }
+
+        h1 {
+            font-size: 27px;
+            letter-spacing: -1px
+        }
+
+        h2 {
+            font-size: 20px
+        }
+
+        small,
+        .muted {
+            color: #777
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 11px;
+            background: white;
+            color: #222
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        button.primary {
+            background: #222;
+            color: white;
+            border: 0
+        }
+
+        input,
+        select {
+            width: 100%;
+            margin: 5px 0
+        }
+
+        section {
+            border: 1px solid #e4e4e4;
+            border-radius: 15px;
+            padding: 16px;
+            margin: 12px 0
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: space-between;
+            flex-wrap: wrap
+        }
+
+        .nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 680px;
+            width: 100%;
+            background: white;
+            border-top: 1px solid #ddd;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 4px max(12px, env(safe-area-inset-bottom))
+        }
+
+        .nav button {
+            border: 0;
+            font-size: 13px
+        }
+
+        .active {
+            font-weight: bold;
+            background: #eee
+        }
+
+        .leg {
+            margin: 8px 0 8px 22px;
+            border-left: 2px solid #ddd;
+            padding: 10px 14px;
+            background: #f7f7f7
+        }
+
+        .day {
+            margin-top: 26px;
+            font-weight: bold
+        }
+
+        .hero {
+            background: #242424;
+            color: white;
+            padding: 22px;
+            border-radius: 16px
+        }
+
+        .hero small {
+            color: #ccc
+        }
+
+        a {
+            color: #333
+        }
+
+        label {
+            display: block;
+            margin-top: 10px
+        }
+
+        dialog {
+            border: 1px solid #ddd;
+            border-radius: 16px;
+            width: min(92%, 440px);
+            padding: 22px
+        }
+
+        dialog::backdrop {
+            background: #0006
+        }
+
+        .pill {
+            font-size: 12px;
+            background: #eee;
+            padding: 5px 8px;
+            border-radius: 20px
+        }
+
+        .photo {
+            width: 100%;
+            max-height: 180px;
+            object-fit: cover;
+            border-radius: 10px
+        }
+
+        .emoji-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 8px 0
+        }
+
+        .emoji-grid button {
+            font-size: 20px;
+            padding: 8px;
+            min-width: 44px
+        }
+
+        .emoji-grid button:last-child {
+            font-size: 13px
+        }
+
+        .photo-choice {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px
+        }
+
+        .photo-choice button {
+            padding: 5px
+        }
+
+        .photo-choice img {
+            width: 100%;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 7px
+        }
+
+        .photo-choice .chosen {
+            outline: 2px solid #222
+        }
+
+        .photo {
+            cursor: zoom-in
+        }
+
+        dialog {
+            max-height: 90vh;
+            overflow: auto
+        }
+
+        .cover-hero {
+            position: relative;
+            overflow: hidden;
+            min-height: 145px;
+            isolation: isolate
+        }
+
+        .cover-hero img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2
+        }
+
+        .cover-hero.has-cover:before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, #000a, #0004);
+            z-index: -1
+        }
+
+        .cover-hero small {
+            color: #fff
+        }
+
+        .cover-edit {
+            margin-top: 8px
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        .auth-panel button {
+            margin: 4px
+        }
+
+        .auth-panel {
+            padding: 24px;
+            margin: 24px 0
+        }
+
+        .auth-panel p {
+            line-height: 1.7
+        }
+
+        #account {
+            margin: 16px 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px
+        }
+
+        #accountName {
+            overflow-wrap: anywhere;
+            flex: 1
+        }
+
+        #syncStatus {
+            font-size: 12px;
+            margin: 7px 0 0;
+            overflow-wrap: anywhere
+        }
+
+        .cover-hero {
+            margin: 8px 0
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <div class="row"><b>◇ diamond-trip</b><small>v0.2.0 · Firebase</small></div>
+        <section id="authPanel" class="auth-panel">
+            <h1>My Trips</h1>
+            <p>Googleアカウントでログインして旅行データを保存。</p><button class="primary" id="googleLogin"
+                disabled>Googleでログイン</button><button id="redirectLogin" disabled>ログイン画面へ移動</button>
+            <p id="authStatus" role="status" class="muted">Firebaseに接続中…</p><button
+                onclick="localPreview()">ログインせずにデモを確認</button>
+        </section>
+        <div id="account" hidden>
+            <div class="row"><small id="accountName"></small><button onclick="leave()">ログアウト / 終了</button></div>
+            <p id="syncStatus" aria-live="polite" class="muted"></p>
+        </div>
+        <div id="workspace" hidden>
+            <div id="app"></div><input type="file" id="backupFile" accept=".json,application/json" hidden>
+        </div>
+    </main>
+    <nav class="nav" id="nav" hidden></nav>
+    <dialog id="dlg"></dialog>
+    <script src="app.js"></script>
+    <script src="firebase-config.js"></script>
+    <script type="module" src="firebase-sync.js"></script>
+</body>
+
+</html>

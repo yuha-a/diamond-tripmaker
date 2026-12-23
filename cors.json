@@ -1,0 +1,15 @@
+[
+  {
+    "origin": [
+      "https://diamond-tripmaker.web.app",
+      "https://diamond-tripmaker.firebaseapp.com"
+    ],
+    "method": [
+      "GET"
+    ],
+    "responseHeader": [
+      "Content-Type"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]
