@@ -1,0 +1,1241 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>diamond-trip</title>
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: #f5f5f5;
+      color: #222;
+      font: 15px -apple-system, BlinkMacSystemFont, sans-serif
+    }
+
+    main {
+      max-width: 680px;
+      margin: auto;
+      background: white;
+      min-height: 100vh;
+      padding: 24px 20px 100px
+    }
+
+    h1 {
+      font-size: 27px;
+      letter-spacing: -1px
+    }
+
+    h2 {
+      font-size: 20px
+    }
+
+    small,
+    .muted {
+      color: #777
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 11px;
+      background: white;
+      color: #222
+    }
+
+    button {
+      cursor: pointer
+    }
+
+    button.primary {
+      background: #222;
+      color: white;
+      border: 0
+    }
+
+    input,
+    select {
+      width: 100%;
+      margin: 5px 0
+    }
+
+    section {
+      border: 1px solid #e4e4e4;
+      border-radius: 15px;
+      padding: 16px;
+      margin: 12px 0
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: space-between;
+      flex-wrap: wrap
+    }
+
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 680px;
+      width: 100%;
+      background: white;
+      border-top: 1px solid #ddd;
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 4px max(12px, env(safe-area-inset-bottom))
+    }
+
+    .nav button {
+      border: 0;
+      font-size: 13px
+    }
+
+    .active {
+      font-weight: bold;
+      background: #eee
+    }
+
+    .leg {
+      margin: 8px 0 8px 22px;
+      border-left: 2px solid #ddd;
+      padding: 10px 14px;
+      background: #f7f7f7
+    }
+
+    .day {
+      margin-top: 26px;
+      font-weight: bold
+    }
+
+    .hero {
+      background: #242424;
+      color: white;
+      padding: 22px;
+      border-radius: 16px
+    }
+
+    .hero small {
+      color: #ccc
+    }
+
+    a {
+      color: #333
+    }
+
+    label {
+      display: block;
+      margin-top: 10px
+    }
+
+    dialog {
+      border: 1px solid #ddd;
+      border-radius: 16px;
+      width: min(92%, 440px);
+      padding: 22px
+    }
+
+    dialog::backdrop {
+      background: #0006
+    }
+
+    .pill {
+      font-size: 12px;
+      background: #eee;
+      padding: 5px 8px;
+      border-radius: 20px
+    }
+
+    .photo {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 10px
+    }
+
+    .emoji-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0
+    }
+
+    .emoji-grid button {
+      font-size: 20px;
+      padding: 8px;
+      min-width: 44px
+    }
+
+    .emoji-grid button:last-child {
+      font-size: 13px
+    }
+
+    .photo-choice {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px
+    }
+
+    .photo-choice button {
+      padding: 5px
+    }
+
+    .photo-choice img {
+      width: 100%;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 7px
+    }
+
+    .photo-choice .chosen {
+      outline: 2px solid #222
+    }
+
+    .photo {
+      cursor: zoom-in
+    }
+
+    dialog {
+      max-height: 90vh;
+      overflow: auto
+    }
+
+    .cover-hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 145px;
+      isolation: isolate
+    }
+
+    .cover-hero img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2
+    }
+
+    .cover-hero.has-cover:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #000a, #0004);
+      z-index: -1
+    }
+
+    .cover-hero small {
+      color: #fff
+    }
+
+    .cover-edit {
+      margin-top: 8px
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    .auth-panel button {
+      margin: 4px
+    }
+
+    .auth-panel {
+      padding: 24px;
+      margin: 24px 0
+    }
+
+    .auth-panel p {
+      line-height: 1.7
+    }
+
+    #account {
+      margin: 16px 0;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px
+    }
+
+    #accountName {
+      overflow-wrap: anywhere;
+      flex: 1
+    }
+
+    #syncStatus {
+      font-size: 12px;
+      margin: 7px 0 0;
+      overflow-wrap: anywhere
+    }
+
+    .cover-hero {
+      margin: 8px 0
+    }
+
+    html {
+      color-scheme: light
+    }
+
+    body {
+      background: #f4f4f4
+    }
+
+    main {
+      max-width: 720px;
+      padding: 22px 18px 100px
+    }
+
+    .app-header {
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e8e8e8
+    }
+
+    .brand {
+      letter-spacing: -.5px;
+      font-size: 18px
+    }
+
+    .save-state {
+      font-size: 12px;
+      color: #686868;
+      overflow-wrap: anywhere;
+      margin: 9px 0 13px
+    }
+
+    h1 {
+      margin: 18px 0
+    }
+
+    h2 {
+      margin: 8px 0 12px
+    }
+
+    h3 {
+      font-size: 15px
+    }
+
+    .empty {
+      padding: 24px;
+      background: #fafafa
+    }
+
+    .empty p {
+      line-height: 1.7;
+      color: #555
+    }
+
+    .action-panel {
+      display: flex;
+      gap: 8px;
+      margin: 18px 0
+    }
+
+    .action-panel button {
+      flex: 1
+    }
+
+    .spot-card h2 {
+      line-height: 1.35;
+      font-size: 18px
+    }
+
+    .spot-card .photo {
+      margin: 8px 0
+    }
+
+    .spot-card {
+      margin: 7px 0 14px
+    }
+
+    .spot-time {
+      font-weight: 650;
+      font-size: 14px
+    }
+
+    .spot-actions {
+      justify-content: flex-start;
+      margin-top: 9px
+    }
+
+    .spot-actions button,
+    .link-btn {
+      font-size: 13px
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #ddd;
+      border-radius: 9px;
+      padding: 10px;
+      text-decoration: none;
+      color: #222;
+      background: white;
+      min-height: 39px
+    }
+
+    .primary-link {
+      background: #252525;
+      color: white;
+      border-color: #252525
+    }
+
+    .route-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 10px 0
+    }
+
+    .leg {
+      margin: 2px 0 2px 12px;
+      background: #f4f4f4;
+      border-color: #c1c1c1;
+      border-radius: 0 12px 12px 0;
+      padding: 12px
+    }
+
+    .route-title {
+      font-weight: 650;
+      line-height: 1.4
+    }
+
+    .route-meta {
+      display: flex;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      margin: 8px 0
+    }
+
+    .route-details {
+      font-size: 13px;
+      line-height: 1.7;
+      background: white;
+      border-radius: 8px;
+      padding: 10px
+    }
+
+    .route-record {
+      font-size: 13px
+    }
+
+    .plan-row {
+      display: grid;
+      grid-template-columns: 65px 1fr;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee
+    }
+
+    .plan-row small {
+      display: block;
+      margin: 4px 0
+    }
+
+    .warning,
+    .form-note {
+      padding: 11px 12px;
+      background: #f6f3ed;
+      border-radius: 9px;
+      color: #665338;
+      line-height: 1.6;
+      font-size: 13px;
+      margin: 12px 0
+    }
+
+    .warning ul {
+      padding-left: 20px
+    }
+
+    .warning button {
+      margin: 5px
+    }
+
+    .error {
+      color: #a21d27;
+      font-size: 13px
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .two input {
+      min-width: 0
+    }
+
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0
+    }
+
+    .check input {
+      width: auto
+    }
+
+    .expense {
+      padding: 9px 0;
+      border-bottom: 1px solid #eee
+    }
+
+    button:disabled {
+      opacity: .35;
+      cursor: default
+    }
+
+    .back {
+      margin-bottom: 8px
+    }
+
+    details {
+      margin: 10px 0;
+      padding: 8px 0
+    }
+
+    summary {
+      cursor: pointer
+    }
+
+    .hero {
+      min-height: 145px
+    }
+
+    .trip-card .row {
+      margin-top: 12px
+    }
+
+    dialog {
+      max-height: 90dvh
+    }
+
+    input,
+    select {
+      min-width: 0
+    }
+
+    .day small {
+      font-weight: 400
+    }
+
+    .day {
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 8px
+    }
+
+    .photo {
+      display: block
+    }
+
+    .nav {
+      z-index: 2
+    }
+
+    button,
+    a {
+      touch-action: manipulation
+    }
+
+    @media print {
+
+      .nav,
+      .app-header,
+      .save-state,
+      button,
+      .route-links,
+      .spot-actions,
+      .action-panel,
+      .back {
+        display: none !important
+      }
+
+      main {
+        padding: 0;
+        max-width: none
+      }
+
+      .spot-card,
+      .leg {
+        break-inside: avoid
+      }
+
+      .cover-hero {
+        print-color-adjust: exact
+      }
+    }
+
+    .api-lookup {
+      margin: 12px 0;
+      padding: 12px;
+      background: #fff;
+      border: 1px solid #dedede;
+      border-radius: 10px
+    }
+
+    .api-lookup label {
+      font-size: 12px;
+      color: #555;
+      margin-top: 8px
+    }
+
+    .api-controls {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 6px;
+      align-items: center
+    }
+
+    .api-controls button,
+    .api-controls select {
+      font-size: 13px;
+      padding: 9px;
+      margin: 3px 0
+    }
+
+    .api-search {
+      width: 100%;
+      margin-top: 8px
+    }
+
+    .api-response {
+      margin-top: 12px;
+      border-top: 1px solid #ddd;
+      padding-top: 10px
+    }
+
+    .google-attribution {
+      font-size: 13px;
+      font-weight: 600;
+      color: #454545;
+      white-space: nowrap
+    }
+
+    .api-candidate {
+      padding: 11px;
+      margin: 9px 0;
+      background: #f8f8f8;
+      border: 1px solid #e4e4e4;
+      border-radius: 9px
+    }
+
+    .api-candidate summary {
+      line-height: 1.5
+    }
+
+    .api-candidate summary small {
+      display: block;
+      margin: 3px 0 0 14px
+    }
+
+    .api-steps {
+      padding-left: 20px;
+      margin: 12px 0 0;
+      font-size: 13px
+    }
+
+    .api-steps li {
+      margin: 8px 0;
+      padding: 6px 4px;
+      line-height: 1.55;
+      overflow-wrap: anywhere
+    }
+
+    .api-step {
+      border-left: 2px solid #444
+    }
+
+    .api-step small,
+    .api-walk small {
+      display: block
+    }
+
+    .api-station {
+      margin: 4px 0
+    }
+
+    .api-walk {
+      color: #666
+    }
+
+    .api-batch {
+      background: #fafafa
+    }
+
+    .api-batch p {
+      font-size: 13px;
+      line-height: 1.5
+    }
+
+    .api-lookup .two {
+      gap: 6px
+    }
+
+    .api-lookup input {
+      font-size: 14px;
+      padding: 8px
+    }
+
+    .api-lookup .warning {
+      margin: 8px 0;
+      font-size: 12px
+    }
+
+    .api-response small {
+      line-height: 1.5
+    }
+
+    .api-step a {
+      color: #444
+    }
+
+    @media(max-width:370px) {
+      .api-lookup .two {
+        grid-template-columns: 1fr
+      }
+
+      .api-controls {
+        grid-template-columns: 1fr 1fr 1fr
+      }
+    }
+
+    @media print {
+
+      .api-batch,
+      .api-lookup {
+        display: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header class="row app-header">
+      <div class="brand"><b>◇ diamond-trip</b></div><small>v0.2.2 · Routes</small>
+    </header>
+    <p id="syncStatus" class="save-state" role="status">端末内保存</p>
+    <div id="app"></div><input type="file" id="backupFile" accept=".json,application/json" hidden>
+  </main>
+  <nav class="nav" id="nav"></nav>
+  <dialog id="dlg"></dialog>
+  <script>
+    // Pure local itinerary calculation. Travel slots are planning assumptions unless entered by the user.
+    const Planner = (() => {
+      const min = t => typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t) ? Number(t.slice(0, 2)) * 60 + Number(t.slice(3)) : null;
+      const clock = value => { const m = Math.round(value); return Number.isFinite(m) && m >= 0 && m < 1440 ? String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') : '' };
+      const dayOK = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d + 'T00:00:00Z')) && new Date(d + 'T00:00:00Z').toISOString().slice(0, 10) === d;
+      function days(start, end) { if (!dayOK(start) || !dayOK(end) || end < start) throw Error('旅行期間が正しくありません'); let a = []; for (let n = Date.parse(start + 'T00:00:00Z'), e = Date.parse(end + 'T00:00:00Z'); n <= e; n += 86400000) { if (a.length >= 365) throw Error('旅行期間は365日以内です'); a.push(new Date(n).toISOString().slice(0, 10)) } return a }
+      function coords(s) { if (s.lat === undefined || s.lng === undefined || s.lat === '' || s.lng === '' || s.lat === null || s.lng === null) return null; let lat = Number(s.lat), lng = Number(s.lng); return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null }
+      function distance(a, b) { const x = coords(a), y = coords(b); if (!x || !y) return null; const rad = n => n * Math.PI / 180; const h = Math.sin(rad(y.lat - x.lat) / 2) ** 2 + Math.cos(rad(x.lat)) * Math.cos(rad(y.lat)) * Math.sin(rad(y.lng - x.lng) / 2) ** 2; return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(h))) }
+      const key = (a, b) => a.id + '__' + b.id;
+      function leg(t, a, b, buffer) { if (!a) return { minutes: 0, source: 'none' }; const r = t.legs?.[key(a, b)]; if (r && r.minutes !== '' && r.minutes !== null && r.minutes !== undefined && Number.isFinite(Number(r.minutes)) && Number(r.minutes) >= 0 && Number(r.minutes) <= 1439) return { minutes: Math.round(Number(r.minutes)), source: 'recorded' }; return { minutes: buffer, source: 'buffer' } }
+      function build(t, opt = {}) {
+        const calendar = days(t.start, t.end), start = min(opt.start || '09:00'), end = min(opt.end || '21:00'), buffer = Number(opt.buffer ?? 30), order = opt.order || 'near', gap = opt.pace === 'relaxed' ? 15 : 0;
+        if (start === null || end === null || start >= end) throw Error('1日の開始時刻と終了時刻を確認してください');
+        if (!Number.isInteger(buffer) || buffer < 0 || buffer > 240) throw Error('移動仮枠は0〜240分です');
+        const inputs = t.spots.slice(), assigned = [], pending = [], warnings = [], todo = [];
+        const stay = s => Math.max(5, Math.min(720, Math.round(Number(s.stay) || 60)));
+        const fixed = inputs.filter(s => s.fixed), free = inputs.filter(s => !s.fixed);
+        for (const s of fixed) { if (!calendar.includes(s.wantDay) || min(s.wantTime) === null) { pending.push({ id: s.id, reason: '固定予定に日付・時刻が必要です' }); warnings.push(s.name + '：固定予定の日時を確認してください') } }
+        for (const s of free) { if (s.wantDay && !calendar.includes(s.wantDay)) { pending.push({ id: s.id, reason: '希望日が旅行期間外' }); warnings.push(s.name + '：希望日が旅行期間外です') } else todo.push(s) }
+        for (const day of calendar) {
+          const anchors = fixed.filter(s => s.wantDay === day && min(s.wantTime) !== null).sort((a, b) => min(a.wantTime) - min(b.wantTime));
+          let cursor = start, previous = null;
+          function fill(limit, next) {
+            while (todo.length) {
+              const choices = [];
+              for (const s of todo) {
+                if (s.wantDay && s.wantDay !== day) continue;
+                const travel = leg(t, previous, s, buffer), earliest = cursor + travel.minutes + (previous ? gap : 0), pref = min(s.wantTime);
+                // Desired time is soft, date is a hard constraint; place as close to it as feasible.
+                const latest = limit - stay(s) - (next ? leg(t, s, next, buffer).minutes + gap : 0);
+                if (earliest > latest || earliest >= 1440) continue;
+                const at = pref === null ? earliest : Math.max(earliest, Math.min(pref, latest));
+                let score = (s.wantDay === day ? -10000 : 0) + (pref === null ? 0 : Math.abs(at - pref));
+                if (order === 'near' && previous) { const km = distance(previous, s); score += km === null ? 200 : Math.min(190, km * 4) }
+                else if (order === 'near' && next) { const km = distance(s, next); score += km === null ? 200 : Math.min(190, km * 4) }
+                score += inputs.indexOf(s) / 1000;
+                choices.push({ s, at, score, travel });
+              }
+              if (!choices.length) break;
+              choices.sort((a, b) => a.score - b.score);
+              const { s, at, travel } = choices[0];
+              todo.splice(todo.indexOf(s), 1);
+              assigned.push({ id: s.id, day, time: clock(at), fixed: false, travel: previous ? travel : null });
+              cursor = at + stay(s); previous = s;
+            }
+          }
+          for (const a of anchors) {
+            const at = min(a.wantTime); fill(Math.min(end, at), a);
+            const l = leg(t, previous, a, buffer);
+            if (previous && cursor + l.minutes + (previous ? gap : 0) > at) warnings.push(day + ' ' + a.wantTime + ' ' + a.name + '：前の予定と移動時間が重複します');
+            if (at < start || at + stay(a) > end) warnings.push(day + ' ' + a.name + '：固定予定が1日の計画時間外です');
+            assigned.push({ id: a.id, day, time: a.wantTime, fixed: true, travel: previous ? l : null });
+            cursor = Math.max(cursor, at + stay(a)); previous = a;
+          }
+          fill(end, null);
+        }
+        for (const s of todo) pending.push({ id: s.id, reason: '旅行期間内に収まりません。日程・滞在時間・移動枠を調整してください' });
+        return { assigned, pending, warnings, options: { start: clock(start), end: clock(end), buffer, order, pace: opt.pace || 'normal' } };
+      }
+      function directions(t, a, b, travelmode = 'transit') {
+        const location = s => coords(s) ? coords(s).lat + ',' + coords(s).lng : [s.name, s.area || t.destination].filter(Boolean).join(', ');
+        const u = new URL('https://www.google.com/maps/dir/'); u.search = new URLSearchParams({ api: '1', origin: location(a), destination: location(b), travelmode }).toString(); return u.href
+      }
+      function spotSearch(t, s, naver = false) { const query = [s.name, s.area || t.destination].filter(Boolean).join(' '); return naver ? 'https://map.naver.com/p/search/' + encodeURIComponent(query) : 'https://www.google.com/maps/search/?' + new URLSearchParams({ api: '1', query }).toString() }
+      function naver(t, a, b, appname, mode = 'public') { const x = coords(a), y = coords(b); if (!x || !y) return null; return 'nmap://route/' + mode + '?' + new URLSearchParams({ slat: x.lat, slng: x.lng, sname: a.name, dlat: y.lat, dlng: y.lng, dname: b.name, appname }).toString() }
+      return { min, clock, dayOK, days, coords, distance, key, leg, build, directions, spotSearch, naver };
+    })();
+    if (typeof module !== 'undefined') module.exports = Planner;
+
+    const emojis = ['✈️', '🏨', '🚃', '🚌', '🚕', '🍽️', '☕', '🛍️', '🏰', '📸', '🎫', '💎', '📍']; function emoji(s) { return s.emoji ?? (/空港|航空券|飛行機/.test(s.name) ? '✈️' : /ホテル/.test(s.name) ? '🏨' : '📍') } function emojiField(s) { return `<label>絵文字（自由入力・空欄可）<input name="emoji" id="emojiInput" value="${esc(emoji(s))}" maxlength="32"></label><div class="emoji-grid">${emojis.map(e => `<button type="button" onclick="document.getElementById('emojiInput').value='${e}'">${e}</button>`).join('')}<button type="button" onclick="document.getElementById('emojiInput').value=''">なし</button></div>` } let draftPhoto = '', photoToken = 0; function samplePhoto(kind, n) { let palettes = [['#a9c5d8', '#e6d5bd'], ['#263c58', '#e6b775'], ['#c8c5bc', '#f0e7d9']]; let [sky, wall] = palettes[n]; let art = kind === 'airport' ? '<path d="M20 145H300V190H20Z" fill="#eee"/><path d="M45 120L160 75L275 120V165H45Z" fill="' + wall + '"/><path d="M55 130H265V150H55Z" fill="#536b7b"/>' : kind === 'hotel' ? '<rect x="45" y="55" width="230" height="145" rx="4" fill="' + wall + '"/><path d="M65 145H255V185H65Z" fill="#fff"/><rect x="75" y="125" width="75" height="25" rx="8" fill="#fff"/><rect x="170" y="125" width="75" height="25" rx="8" fill="#fff"/>' : '<path d="M35 180V100H90V70H135V40H185V70H230V100H285V180Z" fill="' + wall + '"/><path d="M145 180V115H175V180Z" fill="#777"/>'; return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220"><rect width="320" height="220" fill="' + sky + '"/>' + art + '<text x="160" y="210" text-anchor="middle" font-size="12" fill="#222">DEMO IMAGE ' + (n + 1) + '</text></svg>') } function kindOf(s) { if (s.coverKind) return 'spot'; return /空港|航空|飛行|airport|flight/i.test(s.name) || emoji(s) === '✈️' ? 'airport' : /ホテル|hotel/i.test(s.name) || emoji(s) === '🏨' ? 'hotel' : 'spot' } function photoFields(s) { draftPhoto = s.photo ?? ''; photoToken++; return `<label>代表写真（デモ候補・実際の施設写真ではありません）</label><div id="photoPreview"></div><div class="photo-choice">${[0, 1, 2].map(n => `<button type="button" data-sample="${n}"><img alt="デモ画像 ${n + 1}" src="${samplePhoto(kindOf(s), n)}">候補 ${n + 1}</button>`).join('')}</div><label>自分の写真<input type="file" accept="image/*" id="pic"></label><label>写真URL（HTTPS）<input id="photoURL" type="url" placeholder="https://..."></label><button type="button" id="useURL">URLを使用</button> <button type="button" id="clearPhoto">写真なし</button><p id="photoStatus" class="muted"></p>` } function bindPhoto(s) { let token = photoToken; function update() { $('photoPreview').innerHTML = draftPhoto ? `<img class="photo" alt="代表写真" src="${esc(draftPhoto)}">` : '<p>写真なし</p>'; document.querySelectorAll('[data-sample]').forEach(b => b.classList.toggle('chosen', draftPhoto === samplePhoto(kindOf(s), Number(b.dataset.sample)))) } document.querySelectorAll('[data-sample]').forEach(b => b.onclick = () => { draftPhoto = samplePhoto(kindOf(s), Number(b.dataset.sample)); update() }); $('clearPhoto').onclick = () => { draftPhoto = ''; update() }; $('useURL').onclick = () => { let u = $('photoURL').value.trim(); if (!/^https:\/\//i.test(u)) { $('photoStatus').textContent = 'HTTPSの画像URLを入力してください'; return } draftPhoto = u; update() }; $('pic').onchange = () => { let f = $('pic').files[0]; if (!f) return; let img = new Image(), url = URL.createObjectURL(f); $('photoStatus').textContent = '読み込み中'; let ok = $('dlg').querySelector('button[value=ok]'); ok.disabled = true; img.onload = () => { URL.revokeObjectURL(url); if (token !== photoToken || !$('dlg').open || !$('photoStatus')) return; let c = document.createElement('canvas'), scale = Math.min(1, 900 / Math.max(img.width, img.height)); c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); draftPhoto = c.toDataURL('image/jpeg', .75); $('photoStatus').textContent = '読み込み完了'; ok.disabled = false; update() }; img.onerror = () => { URL.revokeObjectURL(url); if (token !== photoToken || !$('dlg').open || !$('photoStatus')) return; ok.disabled = false; $('photoStatus').textContent = '画像を読み込めませんでした' }; img.src = url }; update() } function photoView(s) { let src = s.photo ?? ''; return data.showPhotos !== false && src ? `<img class="photo" alt="${esc(s.name)}" src="${esc(src)}" onclick="zoomPhoto(this.src)">` : '' } function zoomPhoto(src) { let d = $('dlg'); d.innerHTML = `<img style="width:100%;max-height:75vh;object-fit:contain" src="${esc(src)}"><button onclick="document.getElementById('dlg').close()">閉じる</button>`; d.showModal() } function cover(i = data.selected) { let t = data.trips[i], s = { name: t.name, photo: t.coverPhoto, coverKind: true }; modal('旅行のカバー写真', photoFields(s), () => { t.coverPhoto = draftPhoto }); bindPhoto(s) } function hero(t) { let src = data.showPhotos !== false ? t.coverPhoto : ''; return `<div class="hero cover-hero ${src ? 'has-cover' : ''}">${src ? `<img alt="" src="${esc(src)}" onerror="this.remove()">` : ''}<small>MY JOURNEY</small><h2>${esc(t.name)}</h2><small>${esc(t.start)} — ${esc(t.end)}</small></div>` }
+
+    // Google Maps JavaScript Routes Library adapter. No REST secret, no stored route response.
+    const Routes = (() => {
+      const USAGE_KEY = 'diamond-trip-routes-attempts-v1', SETTINGS_KEY = 'diamond-trip-routes-limit-v1', KEY_NAME = 'diamond-trip-routes-browser-key';
+      const DEFAULT_LIMIT = 300, MAX_LIMIT = 9000, DAY = 86400000;
+      const validKey = k => typeof k === 'string' && /^[A-Za-z0-9_-]{20,200}$/.test(k);
+      const period = (now = new Date()) => now.toISOString().slice(0, 7); // UTC; app-local counter, not GCP billing
+      function limit(storage) { const raw = storage.getItem(SETTINGS_KEY); if (raw === null) return DEFAULT_LIMIT; const n = Number(raw); return Number.isInteger(n) && n >= 0 && n <= MAX_LIMIT ? n : DEFAULT_LIMIT }
+      function setLimit(storage, n) { n = Number(n); if (!Number.isInteger(n) || n < 0 || n > MAX_LIMIT) throw Error('月間上限は0〜9,000の整数です'); storage.setItem(SETTINGS_KEY, String(n)) }
+      function usage(storage, now = new Date()) {
+        const raw = storage.getItem(USAGE_KEY); if (!raw) return 0;
+        let x; try { x = JSON.parse(raw) } catch { throw Error('利用回数を読み込めません。検索を停止しました') }
+        if (!x || typeof x.period !== 'string' || !Number.isInteger(x.count) || x.count < 0) throw Error('利用回数の形式が不正です。検索を停止しました');
+        return x.period === period(now) ? x.count : 0;
+      }
+      function reserve(storage, now = new Date()) {
+        const count = usage(storage, now), cap = limit(storage);
+        if (count >= cap) throw Error('このブラウザの月間検索上限に達しました。外部地図検索をご利用ください');
+        storage.setItem(USAGE_KEY, JSON.stringify({ period: period(now), count: count + 1 }));
+        return count + 1;
+      }
+      function parts(ms, zone) {
+        const format = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+        const p = Object.fromEntries(format.formatToParts(ms).map(x => [x.type, x.value]));
+        return { day: p.year + '-' + p.month + '-' + p.day, time: p.hour + ':' + p.minute, seconds: p.second };
+      }
+      // Resolve a local wall time independently of device zone, including DST gaps/folds.
+      function localDate(day, time, zone) {
+        if (!Planner.dayOK(day) || Planner.min(time) === null) throw Error('検索日と時刻を正しく入力してください');
+        const wall = Date.parse(day + 'T' + time + ':00Z');
+        const candidates = new Set();
+        for (const offset of [-36, -24, -12, 0, 12, 24, 36]) {
+          const probe = wall + offset * 3600000, p = parts(probe, zone), shift = Date.parse(p.day + 'T' + p.time + ':' + p.seconds + 'Z') - probe;
+          const target = wall - shift, actual = parts(target, zone);
+          if (actual.day === day && actual.time === time) candidates.add(target);
+        }
+        if (!candidates.size) throw Error('現地の夏時間切替で存在しない時刻です。別の時刻を指定してください');
+        if (candidates.size > 1) throw Error('現地の夏時間切替で同じ時刻が2回あります。別の時刻を指定してください');
+        return new Date([...candidates][0]);
+      }
+      function shiftWall(day, time, minutes) {
+        if (!Planner.dayOK(day) || Planner.min(time) === null) throw Error('先に有効な日付・時刻を指定してください');
+        let s = new Date(Date.parse(day + 'T' + time + ':00Z') + minutes * 60000).toISOString();
+        return { day: s.slice(0, 10), time: s.slice(11, 16) };
+      }
+      function checkWindow(dt, now = Date.now()) {
+        const n = dt.getTime(); if (n < now - 7 * DAY || n > now + 100 * DAY) throw Error('Googleの検索可能範囲は現在から7日前〜100日先です。旅程日に未対応の場合は、参考日で検索してください');
+      }
+      function point(t, s) { return Planner.coords(s) || [s.name, s.area, t.destination].filter(Boolean).join(', ') }
+      function request(t, a, b, query, now = Date.now()) {
+        if (!['departure', 'arrival'].includes(query.mode)) throw Error('検索条件が不正です');
+        if (!a.name.trim() || !b.name.trim()) throw Error('地点名がありません');
+        if ((!Planner.coords(a) && !a.area && !t.destination) || (!Planner.coords(b) && !b.area && !t.destination)) throw Error('旅行先、住所、または座標を入力して検索地点を明確にしてください');
+        const date = localDate(query.day, query.time, t.zone); checkWindow(date, now);
+        return {
+          origin: point(t, a), destination: point(t, b), travelMode: 'TRANSIT', computeAlternativeRoutes: true,
+          [query.mode === 'arrival' ? 'arrivalTime' : 'departureTime']: date,
+          fields: ['durationMillis', 'distanceMeters', 'legs', 'localizedValues', 'travelAdvisory']
+        };
+      }
+      function mins(ms) { return typeof ms === 'number' && Number.isFinite(ms) && ms >= 0 ? Math.ceil(ms / 60000) : null }
+      function stamp(value) { if (!value) return null; let n = new Date(value).getTime(); return Number.isFinite(n) ? n : null }
+      function text(v) { return typeof v === 'string' ? v : '' }
+      function link(v) { try { const u = new URL(String(v)); return /^https?:$/.test(u.protocol) ? u.href : '' } catch { return '' } }
+      function normalize(route) {
+        const steps = (route.legs || []).flatMap(leg => leg.steps || []).map(s => {
+          const d = s.transitDetails, l = d?.transitLine, v = l?.vehicle;
+          if (d) return { mode: 'TRANSIT', line: [text(l?.shortName), text(l?.name)].filter((x, i, a) => x && a.indexOf(x) === i).join(' / '), vehicle: text(v?.name) || text(v?.type), toward: text(d.headsign), trip: text(d.tripShortText), from: text(d.departureStop?.name), to: text(d.arrivalStop?.name), depart: stamp(d.departureTime), arrive: stamp(d.arrivalTime), stops: Number.isFinite(d.stopCount) ? d.stopCount : null, minutes: mins(s.staticDurationMillis ?? s.durationMillis), agencies: (l?.agencies || []).map(a => ({ name: text(a.name), url: link(a.url) })).filter(a => a.name) };
+          return { mode: text(s.travelMode) || 'UNKNOWN', minutes: mins(s.staticDurationMillis ?? s.durationMillis), distance: Number.isFinite(s.distanceMeters) ? s.distanceMeters : null, instructions: text(s.instructions) };
+        });
+        let fare = text(route.localizedValues?.transitFare);
+        const m = route.travelAdvisory?.transitFare;
+        if (!fare && m?.currencyCode && (m.units !== undefined || m.nanos !== undefined)) { const amount = Number(m.units || 0) + Number(m.nanos || 0) / 1e9; if (Number.isFinite(amount)) try { fare = new Intl.NumberFormat('ja-JP', { style: 'currency', currency: m.currencyCode }).format(amount) } catch { } }
+        const count = steps.filter(s => s.mode === 'TRANSIT').length;
+        return { minutes: mins(route.durationMillis), distance: Number.isFinite(route.distanceMeters) ? route.distanceMeters : null, fare, steps, transfers: count ? count - 1 : null };
+      }
+      let loader = null, loadedKey = '';
+      function getKey() { try { return sessionStorage.getItem(KEY_NAME) || '' } catch { return '' } }
+      function saveKey(key) { key = key.trim(); if (key && !validKey(key)) throw Error('Google Mapsのブラウザ用APIキーを入力してください'); if (loadedKey && loadedKey !== key) throw Error('キー変更はページを再読み込みしてから行ってください'); if (key) sessionStorage.setItem(KEY_NAME, key); else sessionStorage.removeItem(KEY_NAME) }
+      function supportedHost() { return location.protocol === 'https:' || (location.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) }
+      async function library(key) {
+        if (!supportedHost()) throw Error('API検索はHTTPSの公開ページ、またはlocalhostで開いてください');
+        if (!validKey(key)) throw Error('設定でGoogle Mapsのブラウザ用APIキーを登録してください');
+        if (loader && loadedKey !== key) throw Error('APIキーを変更する場合はページを再読み込みしてください');
+        if (loader) return loader;
+        loadedKey = key;
+        loader = (async () => {
+          if (!globalThis.google?.maps?.importLibrary) {
+            await new Promise((resolve, reject) => {
+              let done = false;
+              const finish = e => { if (done) return; done = true; clearTimeout(timer); if (e) reject(e); else resolve() };
+              const timer = setTimeout(() => finish(Error('Google Mapsの読み込みがタイムアウトしました。通信・API設定を確認してください')), 20000);
+              globalThis.diamondMapsReady = () => finish();
+              globalThis.gm_authFailure = () => finish(Error('Google Maps認証エラー：APIキー、許可サイト、請求先を確認してください'));
+              const script = document.createElement('script');
+              script.async = true; script.referrerPolicy = 'strict-origin-when-cross-origin';
+              const url = new URL('https://maps.googleapis.com/maps/api/js');
+              url.search = new URLSearchParams({ key, v: 'weekly', loading: 'async', callback: 'diamondMapsReady', language: 'ja' }).toString();
+              script.src = url.href; script.onerror = () => finish(Error('Google Maps SDKを読み込めません。通信環境を確認してください'));
+              document.head.appendChild(script);
+            });
+          }
+          return await globalThis.google.maps.importLibrary('routes');
+        })();
+        return loader;
+      }
+      async function compute(req, storage) {
+        // Count attempts, including failed requests; never retry automatically.
+        const key = getKey(); if (!validKey(key)) throw Error('設定でAPIキーを登録してください');
+        if (!supportedHost()) throw Error('API検索はHTTPSまたはlocalhostで利用してください');
+        if (usage(storage) >= limit(storage)) throw Error('このブラウザの月間検索上限に達しました');
+        const { Route } = await library(key);
+        reserve(storage);
+        const response = await Route.computeRoutes(req);
+        return (response.routes || []).map(normalize);
+      }
+      return { DEFAULT_LIMIT, MAX_LIMIT, period, limit, setLimit, usage, reserve, localDate, shiftWall, checkWindow, point, request, normalize, parts, getKey, saveKey, supportedHost, compute };
+    })();
+    if (typeof module !== 'undefined') module.exports = Routes;
+
+    // Search controls and results only in the active page. They are never put into data or JSON.
+    let routeSession = { trip: null, plan: null, items: new Map(), busy: false, stop: false, notice: '' };
+    function syncRouteSession() {
+      const t = trip(), p = t?.plan;
+      if (routeSession.trip !== t || routeSession.plan !== p || (t?.stale && routeSession.items.size)) {
+        routeSession.stop = true;
+        routeSession = { trip: t, plan: p, items: new Map(), busy: false, stop: false, notice: '' };
+      }
+    }
+    function routeSegments(t) {
+      const list = t?.plan?.assigned || [], out = [];
+      for (let i = 1; i < list.length; i++) {
+        const prev = list[i - 1], next = list[i], a = getSpot(t, prev.id), b = getSpot(t, next.id);
+        if (!a || !b || prev.day !== next.day) continue;
+        const from = Planner.clock(Planner.min(prev.time) + a.stay);
+        if (from) out.push({ a, b, prev, next, from, key: Planner.key(a, b) });
+      }
+      return out;
+    }
+    function routeItem(seg) {
+      let item = routeSession.items.get(seg.key);
+      if (!item) { item = { query: { day: seg.prev.day, time: seg.from, mode: 'departure' }, state: 'idle', results: [], message: '' }; routeSession.items.set(seg.key, item) }
+      return item;
+    }
+    function updateRouteQuery(key, name, value) {
+      if (routeSession.busy || !['day', 'time', 'mode'].includes(name)) return;
+      const item = routeSession.items.get(key); if (!item) return;
+      item.query[name] = value; item.results = []; item.state = 'idle'; item.message = '';
+      // Do not re-render on typing; clear the previous display and preserve the active date/time picker.
+      const result = $('api-result-' + key); if (result) result.innerHTML = '';
+    }
+    function changeRouteTime(key, amount) {
+      if (routeSession.busy) return; const item = routeSession.items.get(key); if (!item) return;
+      try { Object.assign(item.query, Routes.shiftWall(item.query.day, item.query.time, amount)); item.results = []; item.state = 'idle'; item.message = ''; render() } catch (e) { alert(e.message) }
+    }
+    function routeStamp(ms, t) {
+      if (ms == null) return '時刻情報なし';
+      try { const p = Routes.parts(ms, data.clock === 'jp' ? 'Asia/Tokyo' : t.zone); return p.day.slice(5).replace('-', '/') + ' ' + p.time } catch { return '時刻情報なし' }
+    }
+    function cleanError(e) {
+      // Do not echo a full SDK error that could include a request/key.
+      const msg = String(e?.message || e || '');
+      if (/permission.denied|REQUEST_DENIED|API_KEY|RefererNotAllowed|UNAUTHENTICATED|BillingNotEnabled|PERMISSION_DENIED|not authorized/i.test(msg)) return 'Google Maps認証エラー：APIキー制限、許可サイト、APIの有効化、請求先を確認し、ページを再読み込みしてください。';
+      if (/RESOURCE_EXHAUSTED|OVER_QUERY_LIMIT|quota/i.test(msg)) return 'Google側の利用上限に達しました。クォータと請求設定を確認してください。';
+      if (/ZERO_RESULTS|NOT_FOUND/i.test(msg)) return '経路が見つかりません。日時・地点の住所や座標を確認してください。';
+      if (/INVALID_ARGUMENT|INVALID_REQUEST/i.test(msg)) return 'Googleが検索条件を受け付けませんでした。検索日時と地点を確認してください。';
+      if (/現在から7日前|夏時間切替|検索日と時刻|検索条件が不正|地点名がありません|旅行先、住所|月間検索上限|利用回数|ブラウザ用APIキー|APIキーを登録|HTTPS|再読み込み|Google Maps認証エラー|Google Maps SDK|タイムアウト/.test(msg) && !/https?:\/\//.test(msg)) return msg;
+      return '経路検索に失敗しました。通信状況、APIキー、Google Cloudの有効化・請求設定を確認してください。';
+    }
+    function quotaText() {
+      try { return Routes.usage(localStorage) + ' / ' + Routes.limit(localStorage) + '回（今月・このブラウザ）' } catch { return '利用回数を確認できません' }
+    }
+    function routeConfig() {
+      const key = Routes.getKey(); let limit = Routes.DEFAULT_LIMIT;
+      try { limit = Routes.limit(localStorage) } catch { }
+      return `<section><h2>公共交通 API</h2><p class="muted">Google Maps Routes API（Maps JavaScript API経由）</p><p><b>${key ? 'APIキー設定済み' : '未設定'}</b> · ${esc(quotaText())}</p><button onclick="configureRoutes()">APIキー・利用上限を設定</button> <a class="link-btn" href="https://console.cloud.google.com/google/maps-apis/credentials" target="_blank" rel="noopener">Google Cloud ↗</a><p class="muted">キーはこのタブのセッションに保持します。検索は操作時のみ。出発地・目的地・日時がGoogleに送信されます。結果はJSON・端末保存の対象外です。アプリ内上限は端末ごとであり、Googleの課金上限ではありません。</p>${!Routes.supportedHost() ? '<div class="form-note">ファイル直開きの場合はAPI検索できません。GitHub PagesなどのHTTPSまたはlocalhostで開いてください。</div>' : ''}</section>`;
+    }
+    function configureRoutes() {
+      let cap = Routes.DEFAULT_LIMIT; try { cap = Routes.limit(localStorage) } catch { }
+      modal('Google Maps Routes API', `<p class="muted">Google Cloudで Maps JavaScript API と Routes API を有効化し、ウェブサイト制限付きのキーを作成してください。キーはZIPやJSONには入りません。</p>${field('key', 'ブラウザ用APIキー（空欄で解除）', Routes.getKey(), 'password', false, 'autocomplete="off" spellcheck="false"')}${field('limit', '月間検索上限（このブラウザ）', cap, 'number', true, 'min="0" max="9000" step="1"')}<p class="form-note">既定300回。検索失敗も1回と数えます。UTC月初にリセット。Googleのクォータと予算通知も設定してください。</p>`, v => {
+        if (routeSession.busy) throw Error('検索終了後に設定してください');
+        if (v.key.trim() && !Routes.supportedHost()) throw Error('HTTPSのページかlocalhost上で設定してください');
+        if (!Number.isInteger(Number(v.limit)) || v.limit === '' || Number(v.limit) < 0 || Number(v.limit) > Routes.MAX_LIMIT) throw Error('月間上限は0〜9,000の整数です');
+        Routes.saveKey(v.key); Routes.setLimit(localStorage, v.limit);
+        routeSession.items.clear(); routeSession.notice = '';
+      });
+    }
+    function routeStep(step, t) {
+      const elapsed = step.minutes !== null ? step.minutes + '分' : '所要時間不明';
+      if (step.mode === 'TRANSIT') {
+        const agency = step.agencies.map(a => a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>` : esc(a.name)).join('、');
+        return `<li class="api-step"><div><b>${esc(step.vehicle || '公共交通')}${step.line ? ' · ' + esc(step.line) : ''}</b>${step.toward ? `<small>${esc(step.toward)} 方面</small>` : ''}${step.trip ? `<small>便名：${esc(step.trip)}</small>` : ''}</div><div class="api-station"><b>${esc(routeStamp(step.depart, t))}</b> ${esc(step.from || '乗車駅不明')}</div><div class="api-station"><b>${esc(routeStamp(step.arrive, t))}</b> ${esc(step.to || '降車駅不明')}</div>${step.stops !== null ? `<small>${esc(step.stops)}停留所</small>` : ''}${agency ? `<small>運行：${agency}</small>` : ''}</li>`;
+      }
+      const modes = { WALK: '徒歩', WALKING: '徒歩', DRIVE: '車', DRIVING: '車', BICYCLE: '自転車' };
+      const distance = step.distance === null ? '' : step.distance >= 1000 ? ' · ' + (step.distance / 1000).toFixed(1) + 'km' : ' · ' + step.distance + 'm';
+      return `<li class="api-walk">${esc(modes[step.mode] || '移動')} · ${esc(elapsed + distance)}${step.instructions ? `<small>${esc(step.instructions)}</small>` : ''}</li>`;
+    }
+    function routeResults(item, seg, t) {
+      if (item.state === 'loading') return '<p role="status" class="muted">Google Mapsで検索中…</p>';
+      if (item.state === 'error' || item.state === 'empty') return `<p class="form-note" role="alert">${esc(item.message)}</p>`;
+      if (item.state !== 'done') return '';
+      const gap = Planner.min(seg.next.time) - Planner.min(seg.from);
+      return `<div class="api-response"><div class="row"><b>${item.results.length}件の候補</b><span class="google-attribution" translate="no">Google Maps</span></div><small>検索：${esc(item.query.day)} ${esc(item.query.time)} ${item.query.mode === 'arrival' ? '到着指定' : '出発指定'}（現地） · 表示：${data.clock === 'jp' ? '日本時間' : '現地時間'}</small>${item.query.day !== seg.prev.day ? `<p class="form-note">旅程日と異なる参考日の検索です。</p>` : ''}${item.results.map((r, i) => `<details class="api-candidate" ${i === 0 ? 'open' : ''}><summary><b>候補 ${i + 1} · ${r.minutes === null ? '時間不明' : esc(r.minutes) + '分'}</b><small>${r.transfers !== null ? '乗換 ' + r.transfers + '回' : '公共交通の詳細なし'} · ${esc(r.fare || '運賃未提供')}</small></summary>${r.minutes !== null && item.query.day === seg.prev.day && item.query.time === seg.from && item.query.mode === 'departure' && r.minutes > gap ? `<p class="warning">旅程の移動枠（${gap}分）を超えています。次の予定を見直してください。</p>` : ''}<ol class="api-steps">${r.steps.map(s => routeStep(s, t)).join('') || '<li>詳細情報がありません</li>'}</ol></details>`).join('')}<small>発着時刻はGoogleが提供する見込みです。運休・遅延・時刻変更は運行会社でも確認してください。検索結果は保存されません。</small></div>`;
+    }
+    function routeLookup(t, prev, next) {
+      if (t.stale) return '<p class="muted">旅程を再計算するとAPI検索できます。</p>';
+      const a = getSpot(t, prev.id), b = getSpot(t, next.id), from = Planner.clock(Planner.min(prev.time) + a.stay);
+      if (!from) return '<p class="muted">日付をまたぐ移動は地図アプリで確認してください。</p>';
+      const seg = { a, b, prev, next, from, key: Planner.key(a, b) }, item = routeItem(seg), k = seg.key, q = item.query, disabled = routeSession.busy ? 'disabled' : '';
+      return `<div class="api-lookup"><div class="row"><b>🚆 公共交通を検索</b><small>現地時間で指定</small></div>
+ <div class="two"><label>日付<input aria-label="検索日" type="date" value="${esc(q.day)}" onchange="updateRouteQuery('${k}','day',this.value)" ${disabled}></label><label>時刻<input aria-label="検索時刻" type="time" value="${esc(q.time)}" onchange="updateRouteQuery('${k}','time',this.value)" ${disabled}></label></div>
+ <div class="api-controls"><button onclick="changeRouteTime('${k}',-15)" ${disabled}>−15分</button><select aria-label="検索条件" onchange="updateRouteQuery('${k}','mode',this.value)" ${disabled}><option value="departure" ${q.mode === 'departure' ? 'selected' : ''}>出発</option><option value="arrival" ${q.mode === 'arrival' ? 'selected' : ''}>到着</option></select><button onclick="changeRouteTime('${k}',15)" ${disabled}>＋15分</button></div>
+ <button class="primary api-search" onclick="searchRoute('${k}')" ${disabled}>${Routes.getKey() ? '経路候補を取得' : 'APIを設定して検索'}</button><div id="api-result-${k}" aria-live="polite">${routeResults(item, seg, t)}</div></div>`;
+    }
+    async function callOne(session, seg) {
+      const item = routeItem(seg); item.state = 'loading'; item.message = ''; item.results = []; render();
+      try {
+        const req = Routes.request(session.trip, seg.a, seg.b, item.query);
+        const result = await Routes.compute(req, localStorage);
+        if (session !== routeSession || session.stop) return;
+        item.results = result; item.state = result.length ? 'done' : 'empty'; item.message = result.length ? '' : '経路が見つかりません。日時・地点を変更するか外部地図をご利用ください。';
+      } catch (e) { if (session === routeSession && !session.stop) { item.state = 'error'; item.message = cleanError(e) } }
+      finally { if (session === routeSession) { if (session.stop && item.state === 'loading') item.state = 'idle'; render() } }
+    }
+    function readiness() {
+      if (!Routes.getKey()) { configureRoutes(); return false }
+      if (!Routes.supportedHost()) { alert('API検索はHTTPSまたはlocalhostで開いてください'); return false }
+      if (routeSession.busy || trip()?.stale) return false;
+      return true;
+    }
+    async function searchRoute(key) {
+      syncRouteSession(); if (!readiness()) return;
+      const seg = routeSegments(trip()).find(s => s.key === key); if (!seg) return;
+      const session = routeSession; session.busy = true; session.stop = false; session.notice = '';
+      try { await callOne(session, seg) } finally { session.busy = false; if (session === routeSession) render() }
+    }
+    async function searchAllRoutes() {
+      syncRouteSession(); if (!readiness()) return;
+      const session = routeSession, segments = routeSegments(trip()).filter(seg => routeItem(seg).state !== 'done');
+      if (!segments.length) { session.notice = '全区間に検索結果があります。再検索は各カードから行えます。'; render(); return }
+      let available; try { available = Routes.limit(localStorage) - Routes.usage(localStorage) } catch (e) { alert(cleanError(e)); return }
+      if (available <= 0) { alert('このブラウザの検索上限に達しました'); return }
+      const valid = [], invalid = [];
+      for (const seg of segments) { try { Routes.request(session.trip, seg.a, seg.b, routeItem(seg).query); valid.push(seg) } catch (e) { invalid.push(seg); const item = routeItem(seg); item.state = 'error'; item.message = cleanError(e); item.results = [] } }
+      const batch = valid.slice(0, Math.min(available, 50));
+      if (!batch.length) { session.notice = '検索可能な区間がありません。検索日や地点を確認してください。'; render(); return }
+      if (!confirm(batch.length + '区間を順番に検索します（最大' + batch.length + '回のAPI呼び出し）。検索範囲外の' + invalid.length + '区間は除外します。続けますか？')) { render(); return }
+      session.busy = true; session.stop = false; session.notice = '';
+      try { for (let i = 0; i < batch.length; i++) { if (session !== routeSession || session.stop || trip()?.stale) break; session.notice = '一括検索 ' + (i + 1) + ' / ' + batch.length; await callOne(session, batch[i]); if (session !== routeSession || session.stop) break; if (routeItem(batch[i]).state === 'error' && /認証エラー|利用上限|検索上限|タイムアウト|通信状況|読み込めません/.test(routeItem(batch[i]).message)) break } }
+      finally { session.busy = false; if (session === routeSession) { session.notice = session.stop ? '一括検索を中止しました。' : '一括検索終了。各区間の候補・確認事項をご覧ください。' + (valid.length > batch.length ? ' 未実行区間があります。' : ''); render() } }
+    }
+    function routeBatch(t) {
+      if (t.stale || !routeSegments(t).length) return '';
+      return `<section class="api-batch"><div class="row"><b>公共交通の経路候補</b><small>${esc(quotaText())}</small></div><p class="muted">同じ日の移動区間をまとめて検索します。旅程を変更しても自動再検索はしません。</p><button class="primary" onclick="searchAllRoutes()" ${routeSession.busy ? 'disabled' : ''}>${Routes.getKey() ? '未取得の全区間を検索' : 'APIを設定する'}</button> ${routeSession.busy ? '<button onclick="routeSession.stop=true;this.disabled=true">中止</button>' : ''}${routeSession.notice ? `<p role="status">${esc(routeSession.notice)}</p>` : ''}</section>`;
+    }
+
+    const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const LOCAL_KEY = 'diamond-trip-local-v2', LEGACY_KEY = 'diamond-trip-v1';
+    const defaults = () => ({ schema: 2, trips: [], selected: 0, clock: 'local', map: 'auto', showPhotos: true });
+    let data = defaults(), tab = '旅行', detail = false, proposal = null, bootFailed = false;
+    const trip = () => data.trips[data.selected];
+    const uid = () => globalThis.crypto?.randomUUID?.() || ('id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+    const money = n => Number(n || 0).toLocaleString('ja-JP') + ' 円';
+    const safeStr = (v, max = 1000) => typeof v === 'string' ? v.slice(0, max) : typeof v === 'number' ? String(v) : '';
+    const number = (v, d = 0) => v !== '' && Number.isFinite(Number(v)) ? Math.max(0, Number(v)) : d;
+    const limited = (v, max) => { if (!Array.isArray(v) || v.length > max) throw Error('データ形式または件数が不正です'); return v };
+    const image = v => { if (v === undefined) return undefined; if (v === '') return ''; if (typeof v === 'string' && v.length <= 8 * 1024 * 1024 && (/^https:\/\//i.test(v) || /^data:image\/(jpeg|png|webp|gif);base64,[a-z0-9+/=]+$/i.test(v) || /^data:image\/svg\+xml,/.test(v))) return v; throw Error('未対応の画像形式があります。クラウド画像はログインした旧版からJSONで取り出してください') };
+    const day = v => Planner.dayOK(v) ? v : '';
+    const timeVal = v => Planner.min(v) !== null ? v : '';
+    const cleanMode = v => ['transit', 'walking', 'driving', 'other', ''].includes(v) ? v : '';
+    const textLimit = (n, max = 500) => safeStr(n, max);
+    function normalizeBackup(raw) {
+      if (!raw || !Array.isArray(raw.trips) || raw.trips.length > 100) throw Error('diamond-trip形式のJSONではありません（最大100旅行）');
+      let trips = raw.trips.map(t => {
+        if (!t || !safeStr(t.name).trim()) throw Error('旅行名がありません');
+        let start = day(t.start), end = day(t.end) || start; Planner.days(start, end);
+        const ids = new Set();
+        let spots = limited(t.spots || [], 500).map(s => {
+          let id = typeof s.id === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(s.id) && !s.id.includes('__') && !ids.has(s.id) ? s.id : uid(); ids.add(id);
+          let result = {
+            id, name: safeStr(s.name, 200), emoji: typeof s.emoji === 'string' ? safeStr(s.emoji, 32) : emoji(s),
+            wantDay: day(s.wantDay ?? s.day), wantTime: timeVal(s.wantTime ?? s.time), fixed: s.fixed === true, stay: Math.round(Math.min(720, Math.max(5, number(s.stay, 60)))),
+            area: safeStr(s.area, 250), url: safeStr(s.url, 3000), lat: '', lng: ''
+          };
+          let c = Planner.coords(s); if (c) { result.lat = c.lat; result.lng = c.lng }
+          if (s.photo !== undefined) result.photo = image(s.photo); return result;
+        });
+        let legs = {};
+        for (const [key, r] of Object.entries(t.legs || {})) {
+          if (!r || typeof r !== 'object' || (() => { const [a, b, ...rest] = key.split('__'); return rest.length > 0 || a === b || !ids.has(a) || !ids.has(b) })()) continue;
+          legs[key] = { mode: cleanMode(r.mode), minutes: r.minutes === '' || r.minutes === undefined ? '' : Math.min(1439, number(r.minutes)), depart: timeVal(r.depart), arrive: timeVal(r.arrive), line: safeStr(r.line, 500), fromStop: safeStr(r.fromStop, 500), toStop: safeStr(r.toStop, 500), transfer: safeStr(r.transfer, 1000), fare: safeStr(r.fare, 100), note: safeStr(r.note, 2000) };
+        }
+        let plan = null;
+        if (t.plan && Array.isArray(t.plan.assigned)) {
+          let seen = new Set(); let assigned = t.plan.assigned.filter(r => r && ids.has(r.id) && !seen.has(r.id) && seen.add(r.id) && day(r.day) && timeVal(r.time)).map(r => ({ id: r.id, day: r.day, time: r.time, fixed: r.fixed === true }));
+          plan = { assigned, pending: [], warnings: Array.isArray(t.plan.warnings) ? t.plan.warnings.map(w => safeStr(w, 500)).slice(0, 500) : [], options: { start: timeVal(t.plan.options?.start) || '09:00', end: timeVal(t.plan.options?.end) || '21:00', buffer: Math.min(240, Math.max(0, number(t.plan.options?.buffer, 30))), order: t.plan.options?.order === 'registration' ? 'registration' : 'near', pace: t.plan.options?.pace === 'relaxed' ? 'relaxed' : 'normal' } };
+        } else if (raw.schema !== 2) {
+          const assigned = spots.filter(s => s.wantDay && s.wantTime).map(s => ({ id: s.id, day: s.wantDay, time: s.wantTime, fixed: s.fixed })).sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time));
+          if (assigned.length) plan = { assigned, warnings: ['以前の旅程を移行しました。移動枠を確認して再計算できます。'], options: { start: '09:00', end: '21:00', buffer: 30, order: 'near', pace: 'normal' } };
+        }
+        return {
+          name: safeStr(t.name, 200), destination: safeStr(t.destination, 200), start, end, zone: safeStr(t.zone, 100) || 'Asia/Tokyo', budget: number(t.budget), spots, legs, plan, stale: t.stale === true,
+          expenses: limited(t.expenses || [], 1000).map(e => ({ name: safeStr(e.name, 200), amount: number(e.amount), category: safeStr(e.category, 100) })),
+          reservations: limited(t.reservations || [], 300).map(r => ({ ...{ name: safeStr(r.name, 200), day: day(r.day) || start, time: timeVal(r.time), note: safeStr(r.note, 2000), emoji: typeof r.emoji === 'string' ? safeStr(r.emoji, 32) : emoji(r) }, ...(r.photo !== undefined ? { photo: image(r.photo) } : {}) })),
+          members: limited(t.members || [], 100).map(m => ({ name: safeStr(m.name, 200), role: safeStr(m.role, 50) })),
+          ...(t.coverPhoto !== undefined ? { coverPhoto: image(t.coverPhoto) } : {})
+        };
+      });
+      return { schema: 2, trips, selected: Math.min(Math.max(0, Math.floor(number(raw.selected))), Math.max(0, trips.length - 1)), clock: raw.clock === 'jp' ? 'jp' : 'local', map: ['auto', 'google', 'naver'].includes(raw.map) ? raw.map : 'auto', showPhotos: raw.showPhotos !== false }
+    }
+    function setStatus(message) { $('syncStatus').textContent = message }
+    function save() { if (!bootFailed) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(data)); setStatus('このブラウザに保存済み') } catch (e) { setStatus('保存失敗：端末の保存容量または権限を確認してください。JSONバックアップを保存できます。') } } render() }
+    function boot() { try { let current = localStorage.getItem(LOCAL_KEY), old = localStorage.getItem(LEGACY_KEY); if (current) data = normalizeBackup(JSON.parse(current)); else if (old) { data = normalizeBackup(JSON.parse(old)); setStatus('旧ローカルデータを読み込みました。変更後に新形式で保存します。') } } catch (e) { bootFailed = true; setStatus('読込失敗：元の保存データは上書きしません。JSONのバックアップから復元してください。 ' + e.message) } render() }
+    function modal(title, fields, fn, submit = '保存') {
+      const d = $('dlg'); d.innerHTML = `<form method="dialog"><h2>${esc(title)}</h2>${fields}<p id="formError" class="error" role="alert"></p><div class="row"><button value="cancel" formnovalidate>取消</button><button class="primary" value="ok">${esc(submit)}</button></div></form>`;
+      d.querySelector('form').onsubmit = e => { if (e.submitter?.value === 'cancel') { photoToken++; return } e.preventDefault(); try { fn(Object.fromEntries(new FormData(e.target))); d.close(); photoToken++; save() } catch (err) { $('formError').textContent = err.message } }; d.showModal()
+    }
+    const field = (n, l, v = '', type = 'text', required = true, extra = '') => `<label>${esc(l)}<input ${required ? 'required' : ''} name="${n}" type="${type}" value="${esc(v)}" ${extra}></label>`;
+    const select = (n, l, v, options) => `<label>${esc(l)}<select name="${n}">${options.map(([k, label]) => `<option value="${esc(k)}" ${v === k ? 'selected' : ''}>${esc(label)}</option>`).join('')}</select></label>`;
+    function newTrip(edit = false) {
+      let t = edit ? trip() : {}, today = new Date().toISOString().slice(0, 10);
+      modal(edit ? '旅行情報を編集' : '旅行を登録', field('name', '旅行名', t.name) + field('destination', '主な旅行先（都市・国）', t.destination, 'text', false, 'placeholder="例：Budapest, Hungary"') + field('start', '開始日', t.start || today, 'date') + field('end', '終了日', t.end || today, 'date') + field('zone', 'タイムゾーン', t.zone || 'Asia/Tokyo') + field('budget', '予算（円）', t.budget ?? 0, 'number', true, 'min="0"'), v => {
+        Planner.days(v.start, v.end); try { new Intl.DateTimeFormat('ja-JP', { timeZone: v.zone }).format() } catch { throw Error('タイムゾーンが正しくありません。例：Europe/Budapest') }
+        if (!v.name.trim()) throw Error('旅行名を入力してください');
+        if (edit) { Object.assign(t, v, { budget: Number(v.budget), stale: !!t.plan }); proposal = null }
+        else { if (data.trips.length >= 100) throw Error('旅行は最大100件です'); data.trips.push({ ...v, budget: Number(v.budget), spots: [], expenses: [], reservations: [], members: [], legs: {}, plan: null, stale: false }); data.selected = data.trips.length - 1; tab = '旅行'; detail = true }
+      })
+    }
+    function loadedSample() {
+      if (data.trips.length >= 100) return; let d = normalizeBackup({
+        schema: 2, trips: [{
+          name: 'Budapest（サンプル）', destination: 'Budapest, Hungary', zone: 'Europe/Budapest', start: '2027-05-27', end: '2027-05-28', budget: 220000, spots: [
+            { name: 'ブダペスト国際空港', emoji: '✈️', wantDay: '2027-05-27', wantTime: '14:00', fixed: true, stay: 60 },
+            { name: '聖イシュトヴァーン大聖堂', emoji: '🏰', stay: 60 },
+            { name: 'ホテル', emoji: '🏨', wantDay: '2027-05-27', wantTime: '17:00', fixed: true, stay: 30 },
+            { name: '国会議事堂', emoji: '📸', stay: 60 }, { name: 'カフェ', emoji: '☕', stay: 45 }
+          ], expenses: [], reservations: [], members: []
+        }]
+      }); data.trips.push(d.trips[0]); data.selected = data.trips.length - 1; tab = '旅行'; detail = true; save()
+    }
+    function spot(i = -1) {
+      let t = trip(), s = t.spots[i] || {};
+      modal('スポット', field('name', '名称', s.name) + emojiField(s) + field('area', '都市・住所（任意）', s.area, 'text', false) + field('url', '地図URL（任意）', s.url, 'url', false) + `<details><summary>位置情報（任意・訪問順の距離計算用）</summary><div class="two">${field('lat', '緯度', s.lat, 'number', false, 'step="any" min="-90" max="90"')}${field('lng', '経度', s.lng, 'number', false, 'step="any" min="-180" max="180"')}</div><small>座標未入力でも旅程を作成できます。地図URLの自動解析は行いません。</small></details>` + `<div class="form-note">日時が未定なら空欄のまま登録できます。</div>` + field('wantDay', '希望日（任意）', s.wantDay, 'date', false) + field('wantTime', '希望時刻（任意）', s.wantTime, 'time', false) + field('stay', '滞在時間（分）', s.stay ?? 60, 'number', true, 'min="5" max="720"') + `<label class="check"><input type="checkbox" name="fixed" ${s.fixed ? 'checked' : ''}>日時を固定する（予約・コンサートなど）</label>` + photoFields(s), v => {
+        if (!v.name.trim()) throw Error('名称を入力してください');
+        if (v.fixed && (!day(v.wantDay) || !timeVal(v.wantTime))) throw Error('固定予定には希望日・希望時刻の両方を入力してください');
+        if (v.wantDay && (v.wantDay < t.start || v.wantDay > t.end)) throw Error('希望日は旅行期間内で指定してください');
+        if ((v.lat !== '' || v.lng !== '') && !Planner.coords(v)) throw Error('緯度と経度を両方正しく指定してください');
+        if (v.url && !/^https:\/\//i.test(v.url)) throw Error('地図URLはHTTPSを使用してください');
+        const obj = { ...s, ...v, id: s.id || uid(), fixed: !!v.fixed, stay: Number(v.stay), photo: draftPhoto };
+        if (i < 0) { if (t.spots.length >= 500) throw Error('登録上限です'); t.spots.push(obj) } else t.spots[i] = obj;
+        t.stale = !!t.plan; proposal = null
+      }); bindPhoto(s)
+    }
+    function removeSpot(i) { if (!confirm('このスポットを削除しますか？')) return; let t = trip(), s = t.spots[i]; t.spots.splice(i, 1); for (let k of Object.keys(t.legs)) if (k.startsWith(s.id + '__') || k.endsWith('__' + s.id)) delete t.legs[k]; t.stale = !!t.plan; proposal = null; save() }
+    function move(i, d) { let t = trip(), j = i + d; if (j < 0 || j >= t.spots.length) return;[t.spots[i], t.spots[j]] = [t.spots[j], t.spots[i]]; t.stale = !!t.plan; proposal = null; save() }
+    function expense() { let t = trip(); modal('費用を登録', field('name', '名称') + field('amount', '金額（円）', 0, 'number', true, 'min="0"') + select('category', '分類', 'その他', ['航空券', 'ホテル', '交通費', '食費', '買い物', 'その他'].map(x => [x, x])), v => t.expenses.push({ ...v, amount: Number(v.amount) })) }
+    function reservation(i = -1) { let t = trip(), s = t.reservations[i] || { emoji: '✈️' }; modal('予約情報', field('name', '便名・ホテル名', s.name) + emojiField(s) + field('day', '日付', s.day || t.start, 'date') + field('time', '時刻（任意）', s.time, 'time', false) + field('note', '予約番号・メモ', s.note, 'text', false) + photoFields(s), v => { let obj = { ...s, ...v, photo: draftPhoto }; if (i < 0) t.reservations.push(obj); else t.reservations[i] = obj }); bindPhoto(s) }
+    function duplicateTrip() { if (data.trips.length >= 100) return; let t = JSON.parse(JSON.stringify(trip())); t.name += ' コピー'; data.trips.push(t); data.selected = data.trips.length - 1; proposal = null; save() }
+    function deleteTrip() { if (!confirm('この旅行を削除しますか？')) return; data.trips.splice(data.selected, 1); data.selected = Math.max(0, Math.min(data.selected, data.trips.length - 1)); detail = false; proposal = null; save() }
+    function exportData() { let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = 'diamond-trip.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) }
+    async function importBackup(file) { if (!file) return; try { if (file.size > 40 * 1024 * 1024) throw Error('ファイルは40MBまでです'); let incoming = normalizeBackup(JSON.parse(await file.text())); if (!incoming.trips.length) throw Error('旅行データがありません'); if (data.trips.length + incoming.trips.length > 100) throw Error('旅行は最大100件です'); if (!confirm(incoming.trips.length + '件の旅行を追加します。既存の旅行は上書きしません。')) return; if (bootFailed) { if (!confirm('読み込みに失敗した元のデータを残したまま、新形式でリカバリーしますか？')) return; let recovery = localStorage.getItem(LOCAL_KEY); if (recovery) localStorage.setItem(LOCAL_KEY + '-recovery-' + Date.now(), recovery); bootFailed = false } data.trips.push(...incoming.trips); data.selected = data.trips.length - incoming.trips.length; tab = '旅行'; detail = false; proposal = null; save() } catch (e) { alert('取込失敗：' + e.message) } }
+    function preferred(s) { return [s.wantDay || '日付未定', s.wantTime || '時刻未定', s.fixed ? '固定' : '希望', s.stay + '分'].join(' · ') }
+    function formatTime(day, time) {
+      if (data.clock !== 'jp' || !day || !time) return time;
+      try {
+        let local = Date.parse(day + 'T' + time + ':00Z'), ms = local; const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: trip().zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+        for (let i = 0; i < 3; i++) { let parts = Object.fromEntries(fmt.formatToParts(ms).map(p => [p.type, p.value])); let wall = Date.parse(parts.year + '-' + parts.month + '-' + parts.day + 'T' + parts.hour + ':' + parts.minute + ':00Z'); ms += local - wall }
+        return new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ms)
+      } catch { return time }
+    }
+    function mapLink(t, s) { return /^https:\/\//i.test(s.url) ? s.url : Planner.spotSearch(t, s, data.map === 'naver' || (data.map === 'auto' && t.zone === 'Asia/Seoul')) }
+    const travelLabels = { transit: '電車・バス', walking: '徒歩', driving: '車・タクシー', other: 'その他' };
+    function legLinks(t, a, b) {
+      let nav = /^https?:$/.test(location.protocol) ? Planner.naver(t, a, b, location.href) : null;
+      return `<div class="route-links"><a class="link-btn primary-link" href="${esc(Planner.directions(t, a, b, 'transit'))}" target="_blank" rel="noopener">公共交通 ↗</a><a class="link-btn" href="${esc(Planner.directions(t, a, b, 'walking'))}" target="_blank" rel="noopener">徒歩 ↗</a><a class="link-btn" href="${esc(Planner.directions(t, a, b, 'driving'))}" target="_blank" rel="noopener">車 ↗</a>${(data.map === 'naver' || (data.map === 'auto' && t.zone === 'Asia/Seoul')) ? `<a class="link-btn" href="${esc(nav || 'https://map.naver.com/')}" ${nav ? '' : 'target="_blank" rel="noopener"'}>NAVER${nav ? ' アプリ' : '（手動検索）'} ↗</a>` : ''}</div>`
+    }
+    function getSpot(t, id) { return t.spots.find(s => s.id === id) }
+    function route(aid, bid, day, fromTime, toTime) {
+      let t = trip(), a = getSpot(t, aid), b = getSpot(t, bid); if (!a || !b) return; let k = Planner.key(a, b), r = t.legs[k] || {};
+      modal('移動経路を記録', `<p><b>${esc(a.name)} → ${esc(b.name)}</b></p><p class="muted">${esc(day)} 出発目安 ${esc(fromTime || '未定')} / 到着予定 ${esc(toTime || '未定')}（現地時間）</p>${legLinks(t, a, b)}<p class="form-note">ユーザー自身の移動メモを記録できます。GoogleのAPI検索結果は、利用規約に配慮してここへ自動コピー・永続保存しません。</p>` + select('mode', '交通手段（任意）', r.mode || '', [['', '未設定'], ...Object.entries(travelLabels)]) + field('line', '路線・バス番号', r.line, 'text', false) + field('fromStop', '乗車駅・停留所', r.fromStop, 'text', false) + field('toStop', '降車駅・停留所', r.toStop, 'text', false) + field('transfer', '乗換・経由駅', r.transfer, 'text', false) + `<div class="two">${field('depart', '実際の出発時刻', r.depart, 'time', false)}${field('arrive', '実際の到着時刻', r.arrive, 'time', false)}</div>` + field('minutes', '移動所要時間（分・徒歩と待ち時間を含む）', r.minutes ?? '', 'number', false, 'min="0" max="1439"') + field('fare', '運賃（任意・通貨込み）', r.fare, 'text', false) + field('note', 'メモ', r.note, 'text', false), v => {
+        if (v.minutes === '' && v.depart && v.arrive) { let d = Planner.min(v.depart), end = Planner.min(v.arrive); v.minutes = (end - d + 1440) % 1440 }
+        t.legs[k] = { ...v, minutes: v.minutes === '' ? '' : Number(v.minutes) }; t.stale = !!t.plan; proposal = null
+      })
+    }
+    function clearRoute(aid, bid) { if (confirm('保存した経路情報を削除しますか？')) { delete trip().legs[aid + '__' + bid]; trip().stale = !!trip().plan; proposal = null; save() } }
+    function routeCard(t, prev, current) {
+      let a = getSpot(t, prev.id), b = getSpot(t, current.id), r = t.legs[Planner.key(a, b)], buffer = t.plan?.options?.buffer ?? 30;
+      const from = Planner.clock(Planner.min(prev.time) + a.stay), info = Planner.leg(t, a, b, buffer);
+      return `<div class="leg"><div class="route-title">${esc(a.name)} → ${esc(b.name)}</div><div class="route-meta"><span>${esc(from ? formatTime(prev.day, from) : '未定')} 発目安 · ${esc(formatTime(current.day, current.time))} 着予定</span><small>${r && info.source === 'recorded' ? esc(info.minutes) + '分（登録済み）' : esc(buffer) + '分（計画仮枠・実測なし）'}</small></div>${r ? `<div class="route-details"><b>${esc(travelLabels[r.mode] || '交通手段未設定')}${r.line ? ' · ' + esc(r.line) : ''}</b>${r.fromStop || r.toStop ? `<div>${esc(r.fromStop || '未設定')} → ${esc(r.toStop || '未設定')}</div>` : ''}${r.transfer ? `<div>乗換：${esc(r.transfer)}</div>` : ''}${r.depart || r.arrive ? `<div>${esc(r.depart || '未定')} 発 → ${esc(r.arrive || '未定')} 着（入力値・現地時刻）</div>` : ''}${r.fare ? `<div>運賃：${esc(r.fare)}</div>` : ''}${r.note ? `<div>${esc(r.note)}</div>` : ''}</div>` : '<p class="muted">経路未確認。下の検索で候補を取得できます。</p>'}${routeLookup(t, prev, current)}${legLinks(t, a, b)}<button class="route-record" onclick="route('${a.id}','${b.id}','${current.day}','${from}','${current.time}')">${r ? '経路・時刻を編集' : '検索結果を記録'}</button>${r ? ` <button onclick="clearRoute('${a.id}','${b.id}')">記録を削除</button>` : ''}</div>`
+    }
+    function planSettings() { let t = trip(), opt = t.plan?.options || { start: '09:00', end: '21:00', buffer: 30, order: 'near', pace: 'normal' }; modal('旅程を自動作成', `<p class="muted">日時未定のスポットも、旅行期間に収まるよう配置します。固定予定は動かしません。</p><div class="two">${field('start', '毎日の開始時刻', opt.start, 'time')}${field('end', '毎日の終了時刻', opt.end, 'time')}</div>` + field('buffer', '未確認区間の移動仮枠（分）', opt.buffer, 'number', true, 'min="0" max="240"') + select('order', '訪問順の優先', opt.order, [['near', '近いスポット優先（座標のある場合）'], ['registration', '登録順を優先']]) + select('pace', '旅程の余裕', opt.pace, [['normal', '通常'], ['relaxed', '余裕あり（移動ごとに15分追加）']]) + `<p class="form-note">自動作成時はAPIを呼ばず計画仮枠を使用します。旅程を採用後、各区間または一括で実際の経路候補を検索できます。手動登録した時間は再計算に反映します。</p>`, v => { proposal = Planner.build(t, v); tab = 'プラン'; detail = true }, 'プランを作成') }
+    function applyPlan() { if (!proposal) return; let t = trip(); t.plan = proposal; t.stale = false; proposal = null; tab = '旅行'; detail = true; save() }
+    function formatPlan(t, p) { let all = p.assigned.map(r => ({ ...r, spot: getSpot(t, r.id) })).filter(r => r.spot); return all.map((r, i) => `${!i || all[i - 1].day !== r.day ? `<h3 class="day">${esc(r.day)}</h3>` : ''}<div class="plan-row"><b>${esc(r.time)}</b><span>${esc(emoji(r.spot))} ${esc(r.spot.name)}<small>${r.fixed ? '固定 · ' : ''}${r.spot.stay}分</small></span></div>`).join('') }
+    function spotCard(t, s, i, context = 'list', row = null) {
+      return `<section class="spot-card">${row ? `<span class="spot-time">${esc(formatTime(row.day, row.time))}${row.fixed ? ' · 固定予定' : ' · 自動計画'}</span>` : `<small>${esc(preferred(s))}</small>`}<h2>${esc(emoji(s))} ${esc(s.name)}</h2>${s.area ? `<small>${esc(s.area)}</small>` : ''}${photoView(s)}${row ? `<small>滞在 ${esc(s.stay)}分${s.wantTime && !s.fixed ? ' · 希望 ' + esc(s.wantTime) : ''}</small>` : ''}<div class="row spot-actions"><button onclick="spot(${i})">編集</button>${context === 'list' ? `<button onclick="move(${i},-1)" ${i === 0 ? 'disabled' : ''}>↑</button><button onclick="move(${i},1)" ${i === t.spots.length - 1 ? 'disabled' : ''}>↓</button>` : ''}<a class="link-btn" href="${esc(mapLink(t, s))}" target="_blank" rel="noopener">地図 ↗</a><button onclick="removeSpot(${i})">削除</button></div></section>`
+    }
+    function itinerary(t) {
+      if (!t.plan) return `<section class="empty"><h2>旅程はまだ未作成です</h2><p>行きたい場所を登録して、自動で訪問日・時刻を設定します。</p><button class="primary" onclick="planSettings()">旅程を自動作成</button></section>`;
+      let all = t.plan.assigned.filter(r => getSpot(t, r.id));
+      let html = t.stale ? '<div class="warning">スポットまたは経路が変更されています。現在の旅程は前回計画です。<button onclick="planSettings()">再計算</button></div>' : '';
+      html += routeBatch(t);
+      if (t.plan.warnings?.length) html += `<div class="warning"><b>確認事項</b><ul>${t.plan.warnings.map(w => '<li>' + esc(w) + '</li>').join('')}</ul></div>`;
+      for (let i = 0; i < all.length; i++) { let r = all[i], sameDay = i > 0 && all[i - 1].day === r.day; const s = getSpot(t, r.id); if (!sameDay) html += `<h3 class="day">${esc(r.day)} <small>現地日付</small></h3>`; if (sameDay) html += routeCard(t, all[i - 1], r); html += spotCard(t, s, t.spots.indexOf(s), 'timeline', r) }
+      if (!all.length) html += '<section><p>日程に配置できるスポットがありませんでした。</p></section>';
+      return html
+    }
+    function unassigned(t) { let assigned = new Set((t.plan?.assigned || []).map(r => r.id)); let list = t.spots.filter(s => !assigned.has(s.id)); if (!list.length) return ''; return `<h2>未割当スポット <small>${list.length}件</small></h2><p class="muted">${t.plan ? '未設定または前回の旅程に収まらなかった場所です。' : '日時未設定でも登録できます。'}</p>${list.map(s => spotCard(t, s, t.spots.indexOf(s))).join('')}` }
+    function reservationSection(t) { return `<h2>航空券・ホテル予約</h2><p class="muted">旅程に組み込む予約は、スポットとして日時固定で登録してください。</p><button onclick="reservation()">＋ 予約を登録</button>${t.reservations.map((r, i) => `<section><b>${esc(emoji(r))} ${esc(r.name)}</b><p>${esc(r.day)} ${esc(r.time || '時間未定')}</p><small>${esc(r.note)}</small>${photoView(r)}<div class="row"><button onclick="reservation(${i})">編集</button><button onclick="if(confirm('削除しますか？')){trip().reservations.splice(${i},1);save()}">削除</button></div></section>`).join('')}` }
+    function expensesSection(t) { let total = t.expenses.reduce((a, b) => a + Number(b.amount), 0); return `<h2>費用管理</h2><section><small>合計 / 予算</small><h2>${money(total)} / ${money(t.budget)}</h2><button onclick="expense()">＋ 費用</button>${t.expenses.map((e, i) => `<div class="row expense"><span>${esc(e.name)}<small> ${esc(e.category)}</small></span><b>${money(e.amount)}</b><button onclick="trip().expenses.splice(${i},1);save()">×</button></div>`).join('')}</section>` }
+    function render() {
+      let t = trip(), h = ''; syncRouteSession();
+      $('nav').innerHTML = ['旅行', 'スポット', 'プラン', '設定'].map(x => `<button class="${tab === x ? 'active' : ''}" onclick="tab='${x}';render()">${x}</button>`).join('');
+      if (!t) { detail = false; data.selected = 0 }
+      if (tab === '旅行' && !detail) {
+        h = `<div class="row"><h1>My Trips</h1><button class="primary" onclick="newTrip()">＋ 新規</button></div>` + data.trips.map((x, i) => `<section class="trip-card">${hero(x)}<div class="row"><small>${x.spots.length} スポット</small><button onclick="data.selected=${i};detail=true;proposal=null;save()">旅程を開く ›</button><button onclick="cover(${i})">カバー写真</button></div></section>`).join('');
+        if (!data.trips.length) h += '<section class="empty"><h2>次の旅行を計画しよう</h2><p>日時が決まっていなくても、行きたいスポットから登録できます。</p><button onclick="loadedSample()">サンプル旅行を読み込む</button></section>';
+      } else if (tab === '旅行' && t) {
+        h = `<button class="back" onclick="detail=false;render()">‹ 旅行一覧</button>${hero(t)}<div class="row"><button onclick="newTrip(true)">旅行情報</button><button onclick="cover()">カバー写真</button><button onclick="data.clock=data.clock==='local'?'jp':'local';save()">${data.clock === 'local' ? '現地時間' : '日本時間'} ⇄</button></div><div class="action-panel"><button class="primary" onclick="spot()">＋ スポット</button><button onclick="planSettings()">${t.plan ? '旅程を再計算' : '旅程を自動作成'}</button></div>${itinerary(t)}${unassigned(t)}${reservationSection(t)}${expensesSection(t)}${t.members.length ? `<h2>旧メンバー情報</h2><section><small>保存されているメンバー情報です。共同編集は未接続です。</small><p>${t.members.map(m => esc(m.name) + '（' + esc(m.role) + '）').join('、')}</p></section>` : ''}<div class="row"><button onclick="window.print()">PDF / 印刷</button><button onclick="duplicateTrip()">旅程を複製</button><button onclick="deleteTrip()">旅行を削除</button></div>`;
+      } else if (!t && (tab === 'プラン' || tab === 'スポット')) { h = '<h1>旅行を登録してください</h1><button onclick="newTrip()">＋ 新規旅行</button>' }
+      else if (tab === 'スポット') {
+        h = `<div class="row"><h1>スポット</h1><button class="primary" onclick="spot()">＋ 登録</button></div><p class="muted">${esc(t.name)} · ${t.spots.length}件</p>${t.spots.map((s, i) => spotCard(t, s, i)).join('')}`;
+      } else if (tab === 'プラン') {
+        h = `<h1>旅程を自動作成</h1><p class="muted">${esc(t.name)} · 端末内の計算（外部AI未使用）</p><section><p>希望日・時刻が未定のスポットを、固定予約や滞在時間を考慮して配置します。</p><button class="primary" onclick="planSettings()">プランを作成</button></section>`;
+        if (proposal) { h += `<section><div class="row"><h2>提案された旅程</h2><small>${proposal.assigned.length} / ${t.spots.length}件</small></div>${formatPlan(t, proposal)}${proposal.warnings.length ? `<div class="warning"><b>確認事項</b><ul>${proposal.warnings.map(w => '<li>' + esc(w) + '</li>').join('')}</ul></div>` : ''}${proposal.pending.length ? `<div class="warning"><b>未割当 ${proposal.pending.length}件</b>${proposal.pending.map(x => `<p>${esc(getSpot(t, x.id)?.name)}：${esc(x.reason)}</p>`).join('')}</div>` : ''}<p class="muted">移動仮枠は実際の時刻表・所要時間ではありません。</p><button class="primary" onclick="applyPlan()">この旅程を採用</button> <button onclick="proposal=null;render()">取消</button></section>` }
+      } else {
+        h = `<h1>設定</h1>${routeConfig()}<section><p>保存先：このブラウザのみ（ログイン・クラウド不要）</p>${select('map', '地図サービス', data.map, [['auto', '自動'], ['google', 'Google Maps'], ['naver', 'NAVER Maps']]).replace('<select name="map">', '<select name="map" onchange="data.map=this.value;save()">')}<label class="check"><input type="checkbox" ${data.showPhotos ? 'checked' : ''} onchange="data.showPhotos=this.checked;save()">写真を表示</label><p class="muted">クラウド同期なし。ブラウザのデータ消去に備えバックアップしてください。</p><div class="row"><button onclick="exportData()">JSONバックアップ</button><button onclick="$('backupFile').click()">JSON取込</button></div></section>`;
+      }
+      $('app').innerHTML = h;
+    }
+    $('backupFile').addEventListener('change', e => { let f = e.target.files[0]; e.target.value = ''; importBackup(f) });
+    boot();
+
+  </script>
+</body>
+
+</html>
